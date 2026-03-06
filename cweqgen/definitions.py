@@ -1,5 +1,5 @@
 from pathlib import Path
-import pkg_resources
+from importlib import resources
 import yaml
 
 import astropy.units as u
@@ -201,17 +201,16 @@ class EqDict(dict):
         """
 
         # get all YAML equation files
-        for eqfile in Path(pkg_resources.resource_filename("cweqgen", "eqnfiles")).glob(
-            "*.yaml"
-        ):
-            # read in information
-            with open(eqfile, "r") as fp:
-                eqdata = yaml.safe_load(fp.read())
+        with resources.path("cweqgen.eqnfiles", "__init__.py") as eqpath:
+            for eqfile in eqpath.parent.glob("*.yaml"):
+                # read in information
+                with open(eqfile, "r") as fp:
+                    eqdata = yaml.safe_load(fp.read())
 
-            # use file name as the equation key
-            key = eqfile.name.split(".")[0]
+                # use file name as the equation key
+                key = eqfile.name.split(".")[0]
 
-            self[key] = eqdata
+                self[key] = eqdata
 
     def __setitem__(self, key, subdict):
         super(EqDict, self).__setitem__(key, {})
