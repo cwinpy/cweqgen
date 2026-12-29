@@ -201,16 +201,17 @@ class EqDict(dict):
         """
 
         # get all YAML equation files
-        with resources.path("cweqgen.eqnfiles", "__init__.py") as eqpath:
-            for eqfile in eqpath.parent.glob("*.yaml"):
-                # read in information
-                with open(eqfile, "r") as fp:
-                    eqdata = yaml.safe_load(fp.read())
+        eqpath = resources.files("cweqgen.eqnfiles")
 
-                # use file name as the equation key
-                key = eqfile.name.split(".")[0]
+        for eqfile in eqpath.glob("*.yaml"):
+            # read in information
+            with open(eqfile, "r") as fp:
+                eqdata = yaml.safe_load(fp.read())
 
-                self[key] = eqdata
+            # use file name as the equation key
+            key = eqfile.name.split(".")[0]
+
+            self[key] = eqdata
 
     def __setitem__(self, key, subdict):
         super(EqDict, self).__setitem__(key, {})
